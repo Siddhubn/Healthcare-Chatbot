@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Healthcare Chatbot — Replies from a local JSON list</title>
+  <meta name="description" content="A Django demo that lowercases a chat message, looks it up by exact match in chatbot/responses.json, and returns one reply from that list or from default.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Healthcare-Chatbot/">
+  <meta property="og:title" content="Healthcare Chatbot">
+  <meta property="og:description" content="A Django demo that lowercases a chat message, looks it up by exact match in chatbot/responses.json, and returns one reply from that list or from default.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Healthcare-Chatbot/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Healthcare Chatbot</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Django</p>
+          <h1 id="content" tabindex="-1">Healthcare Chatbot</h1>
+          <p class="tagline">Type a message. If the whole line matches a key in a local JSON file, the page shows one reply from that list.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>Django 5.1</li>
+            <li>SQLite</li>
+            <li>JSON</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Healthcare-Chatbot">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="28" y="28" width="104" height="78" rx="14" stroke="#ffffff" stroke-width="3"/>
+            <path d="M62 106 L46 132 L78 106" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M80 46 V88 M59 67 H101" stroke="#e10600" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Match</dt>
+              <dd>exact key, after lower()</dd>
+            </div>
+            <div>
+              <dt>Reply</dt>
+              <dd>random.choice from the list</dd>
+            </div>
+            <div>
+              <dt>File</dt>
+              <dd>chatbot/responses.json</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>Healthcare Chatbot is a Django project in the package <code>sidz_hospital</code>. The chat page is a template with a floating panel. You type a line and press Enter. The browser asks <code>/chatbot/chat/</code> for a JSON reply and appends it under your message.</p>
+          <p><code>chat</code> in <code>chatbot/views.py</code> lowercases the whole <code>message</code> query value and looks for that string as a key in <code>chatbot/responses.json</code>. Each key holds a list of strings. <code>random.choice</code> picks one. If the key is missing, it uses the <code>default</code> list. The file is read from disk on every request.</p>
+          <p>The keys are <code>hello</code>, <code>appointment</code>, <code>location</code>, <code>services</code>, <code>bye</code>, and <code>default</code>. Each list has three lines. A sentence that only contains one of those words does not match. The view does not call an AI model or any other HTTP API.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Chat page</h3>
+            <p><code>GET /chatbot/</code> renders <code>chatbot/templates/index.html</code>. The document title is Sidz Hospital Chatbot. The body is a chat icon and a panel that starts hidden. The icon calls <code>toggleChatbot()</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Reply endpoint</h3>
+            <p><code>GET /chatbot/chat/</code> is <code>chat</code>. The template calls it as <code>/chatbot/chat/?message=</code> plus the text from the input. The JSON body is <code>{"response": "..."}</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Exact keys</h3>
+            <p><code>hello</code>, <code>appointment</code>, <code>location</code>, <code>services</code>, and <code>bye</code> are the prompts that return a topic reply. Matching uses the full lowercased string, not a substring.</p>
+          </article>
+          <article class="card">
+            <h3>Default list</h3>
+            <p>Any other string, including an empty one, uses <code>default</code>. Those three lines say the bot did not understand and ask you to rephrase.</p>
+          </article>
+          <article class="card">
+            <h3>Admin route</h3>
+            <p><code>sidz_hospital/urls.py</code> mounts Django admin at <code>/admin/</code>. <code>chatbot/admin.py</code> does not register a model, and <code>chatbot/models.py</code> defines none.</p>
+          </article>
+          <article class="card">
+            <h3>Saved replies</h3>
+            <p>The reply text lives only in <code>chatbot/responses.json</code>. SQLite at <code>db.sqlite3</code> is the Django database from <code>sidz_hospital/settings.py</code>. The chat view does not query it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run this on your own machine. It is a hospital-themed panel for five exact prompts. The address, phone number, and service list in the JSON are demo lines stored in the file. They are not a live hospital directory.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>A greeting</h3>
+            <p>Send <code>hello</code>. One of the three greeting lines comes back. Case does not matter, because the view lowercases the message first. Extra words do matter.</p>
+          </article>
+          <article class="card">
+            <h3>The word appointment</h3>
+            <p>Send <code>appointment</code>. The replies mention booking on a website, calling a number, or visiting an appointments page. That page is not a route in this project.</p>
+          </article>
+          <article class="card">
+            <h3>The word location</h3>
+            <p>Send <code>location</code>. The three replies all name 123 Hospital Road. Nothing in the Django urls looks up a map.</p>
+          </article>
+          <article class="card">
+            <h3>Services or goodbye</h3>
+            <p><code>services</code> returns one of three lines about hospital departments. <code>bye</code> returns one of three goodbye lines. Anything else hits <code>default</code>.</p>
+          </article>
+        </div>
+        <p class="prose">The README says this is not a clinical tool. Do not enter patient information, and do not treat a reply as medical guidance. Changing a prompt means editing <code>chatbot/responses.json</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python 3.10–3.13, as the README states. <code>sidz_hospital/settings.py</code> says the project was generated with Django 5.1.2.</li>
+            <li>Django in the range the README installs: <code>Django&gt;=5.1,&lt;5.2</code>. There is no <code>requirements.txt</code> or other dependency file.</li>
+            <li>A virtual environment. The README tells you to run the commands from the repository root inside one. It does not give the create or activate command.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and install</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">git clone https://github.com/Siddhubn/Healthcare-Chatbot.git
+cd Healthcare-Chatbot
+python -m pip install 'Django&gt;=5.1,&lt;5.2'</code></pre>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Migrate and start</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy migrate and start commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python manage.py migrate
+python manage.py runserver</code></pre>
+        </div>
+        <p><code>migrate</code> creates Django's own tables in <code>db.sqlite3</code>. <code>chatbot/models.py</code> has no models, so the app adds none. The README then opens the chat page at <code>http://127.0.0.1:8000/chatbot/</code>.</p>
+        <p>Then open:</p>
+        <ul class="route-list">
+          <li><code>http://127.0.0.1:8000/chatbot/</code> chat page</li>
+          <li><code>http://127.0.0.1:8000/chatbot/chat/?message=hello</code> JSON for the hello list</li>
+          <li><code>http://127.0.0.1:8000/admin/</code> Django admin</li>
+        </ul>
+
+        <h3>Environment variables</h3>
+        <p>There is no <code>.env</code> file in the repo, and the code does not load one. Names only:</p>
+        <dl class="env-list">
+          <div>
+            <dt>DJANGO_SETTINGS_MODULE</dt>
+            <dd>Optional. If it is unset, <code>manage.py</code>, <code>sidz_hospital/asgi.py</code>, and <code>sidz_hospital/wsgi.py</code> set it to <code>sidz_hospital.settings</code>.</dd>
+          </div>
+        </dl>
+        <p><code>SECRET_KEY</code>, <code>DEBUG</code>, <code>ALLOWED_HOSTS</code>, and <code>DATABASES</code> are written in <code>sidz_hospital/settings.py</code>. They are not read from the environment. <code>DEBUG</code> is <code>True</code>. <code>ALLOWED_HOSTS</code> is an empty list. The database engine is <code>django.db.backends.sqlite3</code> and the file is <code>db.sqlite3</code> in the project root.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python</strong>
+            <p>3.10–3.13, per the README. <code>manage.py</code> is the command-line entry and loads <code>sidz_hospital.settings</code>.</p>
+          </li>
+          <li>
+            <strong>Django 5.1</strong>
+            <p>The settings file says it was generated with Django 5.1.2. The README installs <code>Django&gt;=5.1,&lt;5.2</code>. The app is <code>chatbot</code>, listed first in <code>INSTALLED_APPS</code>.</p>
+          </li>
+          <li>
+            <strong>Django templates</strong>
+            <p><code>TEMPLATES</code> uses <code>APP_DIRS</code>, so <code>chatbot/templates/index.html</code> is the chat page. Its CSS and the fetch script are inline. <code>STATIC_URL</code> is <code>static/</code>, and the repo has no static files.</p>
+          </li>
+          <li>
+            <strong>JSON and random</strong>
+            <p><code>chat</code> loads <code>chatbot/responses.json</code> with the standard library <code>json</code> module and picks a line with <code>random.choice</code>.</p>
+          </li>
+          <li>
+            <strong>SQLite</strong>
+            <p><code>DATABASES['default']</code> points at <code>BASE_DIR / 'db.sqlite3'</code>. The chat replies are not stored there.</p>
+          </li>
+          <li>
+            <strong>WSGI and ASGI</strong>
+            <p><code>sidz_hospital/wsgi.py</code> and <code>sidz_hospital/asgi.py</code> both expose <code>application</code> through Django's default handlers. <code>runserver</code> is the start command in the README.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the code and the README, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Check that <code>message</code> is present before calling <code>.lower()</code>. <code>chat</code> uses <code>request.GET.get('message').lower()</code>. When the query parameter is missing, that value is <code>None</code> and the view raises <code>AttributeError</code>.</li>
+          <li>Stop inserting the typed text with <code>innerHTML</code> in <code>chatbot/templates/index.html</code>. The same script builds the fetch URL by concatenating <code>userInput</code>, without <code>encodeURIComponent</code>.</li>
+          <li>The <code>appointment</code> and <code>services</code> replies mention an appointments page and a services page. <code>sidz_hospital/urls.py</code> and <code>chatbot/urls.py</code> only define <code>admin/</code>, <code>chatbot/</code>, and <code>chatbot/chat/</code>.</li>
+          <li>Fill in <code>chatbot/tests.py</code>. It imports <code>TestCase</code> and has no test methods. <code>chatbot/models.py</code> defines no models, and <code>chatbot/admin.py</code> does not register one.</li>
+          <li>Follow the warnings at the top of <code>sidz_hospital/settings.py</code>. <code>SECRET_KEY</code> is a literal in that file, <code>DEBUG</code> is <code>True</code>, and <code>ALLOWED_HOSTS</code> is empty. None of the three is read from the environment.</li>
+          <li>Put the Django pin in a dependency file. The range <code>Django&gt;=5.1,&lt;5.2</code> appears only in the README. The repo has no <code>requirements.txt</code>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>

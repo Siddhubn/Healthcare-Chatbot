@@ -1,5 +1,7 @@
 # Healthcare Chatbot
 
+**Live site:** https://siddhubn.github.io/Healthcare-Chatbot/
+
 A Django demo of a hospital-themed chat interface. It looks up lowercased messages by exact match in a local JSON response list, selects a reply, and falls back to a default when there is no match. It does not call an AI model or external API.
 
 ## Run locally
